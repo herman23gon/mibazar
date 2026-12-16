@@ -123,7 +123,9 @@ function seed() {
 }
 
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || seed();
-let cfg = Object.assign({ negocio: 'Mi Bazar', usuario: '', url: '', clave: '', lastSync: 0, lastSyncOk: 0 },
+// Dirección de la copia en Google (sin la clave no sirve para nada).
+const URL_GOOGLE = 'https://script.google.com/macros/s/AKfycbzcqYDq3JDhVM99KMGOPLG7_EIxw0TtECnUxCpOOy2jL2R7G4MlU7jOTzowdHFXyUKv/exec';
+let cfg = Object.assign({ negocio: 'Mi Bazar', usuario: '', url: URL_GOOGLE, clave: '', lastSync: 0, lastSyncOk: 0 },
   JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
 
 function persist() {
@@ -554,14 +556,14 @@ const pendientes = () => db.products.filter(x => x.updatedAt > cfg.lastSync).len
 let syncing = false, syncTimer = null;
 function updateSyncBtn() {
   const b = document.getElementById('syncBtn');
-  if (!cfg.url) { b.textContent = '☁ Sin copia'; return; }
+  if (!cfg.url || !cfg.clave) { b.textContent = cfg.url ? '☁ Falta la clave' : '☁ Sin copia'; return; }
   if (syncing) { b.textContent = '⟳ Guardando…'; return; }
   const n = pendientes();
   b.textContent = !navigator.onLine ? `📴 Sin señal${n ? ' · ' + n : ''}` : n ? `☁ ${n} por subir` : '☁ Al día';
 }
 function scheduleSync() { clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(false), 3000); }
 async function sync(manual) {
-  if (!cfg.url) { if (manual) { tab = 'mas'; render(); toast('Configura la copia en Google aquí'); } return; }
+  if (!cfg.url || !cfg.clave) { if (manual) { tab = 'mas'; render(); toast('Escribe la clave de la copia en Google aquí'); } return; }
   if (syncing) return;
   if (!navigator.onLine) { if (manual) toast('Sin señal. Se guardará en Google cuando vuelva el internet.'); return; }
   syncing = true; updateSyncBtn();
