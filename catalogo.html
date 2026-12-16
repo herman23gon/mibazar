@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catálogo de productos</title>
+<meta name="description" content="Productos para el hogar con fotos y precios. Haz tu pedido por WhatsApp.">
+<meta property="og:title" content="Catálogo de productos – Mi Bazar">
+<meta property="og:description" content="Mira nuestros productos con fotos y precios, y haz tu pedido por WhatsApp.">
+<meta property="og:image" content="https://herman23gon.github.io/mibazar/icon-512.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f5f5f4; --card:#fff; --ink:#1c1917; --muted:#78716c; --line:#e7e5e4;
+    --brand:#0f766e; --brand-soft:#ccfbf1; --wa:#16a34a; --bad:#b91c1c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:var(--brand);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 18px}
+  .top{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .top img{width:44px;height:44px;border-radius:12px;background:#fff}
+  .top h1{margin:0;font-size:21px;line-height:1.15}
+  .top p{margin:2px 0 0;font-size:13.5px;opacity:.85}
+  .top .share{margin-left:auto;background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 6px}
+  .bar .in{max-width:1100px;margin:0 auto}
+  .search{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none}
+  .search:focus{border-color:var(--brand)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  main{max-width:1100px;margin:0 auto;padding:8px 16px 120px}
+  h2{font-size:17px;margin:18px 2px 10px;color:var(--brand)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
+  .card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.07);display:flex;flex-direction:column}
+  .ph{position:relative;aspect-ratio:1/1;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:46px;border-bottom:1px solid var(--line)}
+  .ph img{width:100%;height:100%;object-fit:cover}
+  .agot .ph img,.agot .ph{filter:grayscale(1);opacity:.75}
+  .badge{position:absolute;top:8px;left:8px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .name{font-weight:650;font-size:15px;line-height:1.25}
+  .desc{color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .price{font-size:19px;font-weight:800;color:var(--ink);margin-top:auto;padding-top:6px}
+  .price small{font-size:12px;font-weight:500;color:var(--muted)}
+  .mayor{font-size:13px;color:var(--brand);font-weight:600}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:11px 14px;font-size:15px;font-weight:650;background:var(--brand);color:#fff;cursor:pointer;width:100%;margin-top:8px}
+  .btn:disabled{background:#d6d3d1;color:#78716c;cursor:default}
+  .btn.wa{background:var(--wa);font-size:16.5px;padding:14px}
+  .step{display:flex;align-items:center;justify-content:space-between;margin-top:8px;border:1.5px solid var(--brand);border-radius:12px;overflow:hidden}
+  .step button{border:0;background:var(--brand-soft);color:var(--brand);font-size:20px;font-weight:700;width:44px;height:42px;cursor:pointer}
+  .step b{font-size:16px}
+  .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+  .cartbar button{max-width:600px;margin:0 auto;display:flex;width:100%;align-items:center;gap:10px;border:0;border-radius:16px;padding:14px 18px;background:var(--ink);color:#fff;font-size:16px;font-weight:650;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .cartbar .n{background:#fff;color:var(--ink);border-radius:999px;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;padding:0 7px}
+  .cartbar .t{margin-left:auto}
+  .modal-bg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:#fff;width:100%;max-width:600px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+  @media(min-width:640px){.modal-bg{align-items:center}.sheet{border-radius:20px}}
+  .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .hd h3{margin:0;font-size:19px;flex:1}
+  .x{border:0;background:var(--bg);width:36px;height:36px;border-radius:50%;font-size:17px;cursor:pointer}
+  .big{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:14px;border:1px solid var(--line)}
+  .line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .line img,.line .ic{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
+  .line .g{flex:1;min-width:0}
+  .line .step{margin:0;width:112px;flex:none}
+  .line .step button{width:34px;height:34px;font-size:17px}
+  .tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin:14px 0 4px}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 4px}
+  input,textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;outline:none}
+  input:focus,textarea:focus{border-color:var(--brand)}
+  .empty{text-align:center;color:var(--muted);padding:50px 10px}
+  .skel{background:linear-gradient(90deg,#eee 25%,#f6f6f6 50%,#eee 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:16px;aspect-ratio:3/4}
+  @keyframes sk{to{background-position:-200% 0}}
+  .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;z-index:30;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;padding:24px 0 0}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <img src="icon-192.png" alt="">
+  <div><h1 id="neg">Catálogo</h1><p>Productos para el hogar · precios en Bolivianos</p></div>
+  <button class="share" onclick="compartir()">📤 Compartir</button>
+</div></header>
+<div class="bar"><div class="in">
+  <input class="search" id="q" type="search" placeholder="🔍 Buscar producto…" oninput="filtro.q=this.value;pintar()">
+  <div class="chips" id="chips"></div>
+</div></div>
+<main id="main"></main>
+<div class="cartbar" id="cartbar" hidden></div>
+<div id="modal"></div>
+
+<script>
+// Dirección del script de Google (la misma de la app). Solo entrega datos públicos: nombres, fotos y precios.
+const URL_GOOGLE = 'https://script.google.com/macros/s/AKfycbzcqYDq3JDhVM99KMGOPLG7_EIxw0TtECnUxCpOOy2jL2R7G4MlU7jOTzowdHFXyUKv/exec';
+const K_DATOS = 'mibazar-catalogo', K_CARRO = 'mibazar-carrito';
+
+let datos = JSON.parse(localStorage.getItem(K_DATOS) || 'null');
+let carro = JSON.parse(localStorage.getItem(K_CARRO) || '{}'); // { idProducto: cantidad }
+const filtro = { q: '', cat: '' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bs = n => 'Bs ' + (Math.round((+n || 0) * 100) / 100).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/,00$/, '');
+const prod = id => (datos?.productos || []).find(p => p.id === id);
+const guardarCarro = () => localStorage.setItem(K_CARRO, JSON.stringify(carro));
+
+function foto(p, cls = '') {
+  if (!p.foto) return `<span>📦</span>`;
+  // Si la foto grande de Drive no carga, usa la pequeña de la app
+  const alt = p.fotoChica && p.fotoChica !== p.foto ? `this.onerror=null;this.src='${p.fotoChica}'` : `this.replaceWith('📦')`;
+  return `<img class="${cls}" src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" referrerpolicy="no-referrer" onerror="${alt}">`;
+}
+
+async function cargar() {
+  if (datos) pintar();
+  try {
+    const r = await fetch(URL_GOOGLE + '?catalogo=1&t=' + Date.now());
+    const j = await r.json();
+    if (!j.ok || !Array.isArray(j.productos)) throw new Error('sin datos');
+    datos = j; localStorage.setItem(K_DATOS, JSON.stringify(j));
+    // Quita del carrito productos que ya no están
+    for (const id in carro) if (!prod(id)) delete carro[id];
+    guardarCarro(); pintar();
+  } catch (e) {
+    if (!datos) $('main').innerHTML = `<div class="empty">No se pudo cargar el catálogo.<br>Revisa tu conexión a internet.<br><br>
+      <button class="btn" style="width:auto" onclick="location.reload()">Intentar de nuevo</button></div>`;
+  }
+}
+
+function pintar() {
+  if (!datos) return;
+  document.title = 'Catálogo – ' + datos.negocio;
+  $('neg').textContent = datos.negocio;
+  const todos = datos.productos;
+  const cats = [...new Set(todos.map(p => p.categoria))].sort((a, b) => a.localeCompare(b));
+  if (filtro.cat && !cats.includes(filtro.cat)) filtro.cat = '';
+  $('chips').innerHTML = cats.length > 1 ? [['', 'Todos'], ...cats.map(c => [c, c])].map(([v, t]) =>
+    `<button class="chip ${filtro.cat === v ? 'on' : ''}" data-cat="${esc(v)}" onclick="filtro.cat=this.dataset.cat;pintar()">${esc(t)}</button>`).join('') : '';
+  const q = filtro.q.trim().toLowerCase();
+  const lista = todos.filter(p => (!filtro.cat || p.categoria === filtro.cat) && (!q || (p.nombre + ' ' + p.descripcion).toLowerCase().includes(q)));
+  if (!lista.length) { $('main').innerHTML = `<div class="empty">${todos.length ? 'No encontramos ese producto.' : 'Pronto agregaremos productos.'}</div>`; pintarCarro(); return; }
+  // Agrupar por categoría (si se ven todas)
+  const grupos = {};
+  lista.forEach(p => (grupos[p.categoria] = grupos[p.categoria] || []).push(p));
+  const nombres = Object.keys(grupos).sort((a, b) => a.localeCompare(b));
+  $('main').innerHTML = nombres.map(c => `${nombres.length > 1 || cats.length > 1 ? `<h2>${esc(c)}</h2>` : ''}
+    <div class="grid">${grupos[c].map(tarjeta).join('')}</div>`).join('') +
+    `<footer>Precios en Bolivianos (Bs). Pedidos por WhatsApp.</footer>`;
+  pintarCarro();
+}
+
+function tarjeta(p) {
+  return `<div class="card ${p.disponible ? '' : 'agot'}">
+    <div class="ph" onclick="detalle('${p.id}')">${foto(p)}${p.disponible ? '' : '<span class="badge">Agotado</span>'}</div>
+    <div class="body">
+      <div class="name">${esc(p.nombre)}</div>
+      ${p.descripcion ? `<div class="desc">${esc(p.descripcion)}</div>` : ''}
+      <div class="price">${bs(p.precioUnidad)} <small>c/u</small></div>
+      ${p.precioMayor && p.precioMayor < p.precioUnidad ? `<div class="mayor">Por mayor: ${bs(p.precioMayor)}</div>` : ''}
+      ${boton(p)}
+    </div></div>`;
+}
+
+function boton(p) {
+  if (!p.disponible) return `<button class="btn" disabled>Agotado</button>`;
+  const n = carro[p.id] || 0;
+  return n ? `<div class="step"><button onclick="cambiar('${p.id}',-1)">−</button><b>${n}</b><button onclick="cambiar('${p.id}',1)">+</button></div>`
+    : `<button class="btn" onclick="cambiar('${p.id}',1)">Agregar</button>`;
+}
+
+function cambiar(id, d) {
+  const n = Math.max(0, (carro[id] || 0) + d);
+  if (n) carro[id] = Math.min(999, n); else delete carro[id];
+  guardarCarro();
+  if (d > 0 && n === 1) toast('Agregado al pedido');
+  pintar();
+  if ($('modal').dataset.v === 'carro') verCarro();
+  else if ($('modal').dataset.v) detalle($('modal').dataset.v);
+}
+
+function resumen() {
+  let n = 0, total = 0;
+  const items = Object.entries(carro).map(([id, c]) => ({ p: prod(id), c })).filter(x => x.p);
+  items.forEach(x => { n += x.c; total += x.c * x.p.precioUnidad; });
+  return { items, n, total };
+}
+
+function pintarCarro() {
+  const { n, total } = resumen();
+  $('cartbar').hidden = !n;
+  $('cartbar').innerHTML = `<button onclick="verCarro()"><span class="n">${n}</span> Ver mi pedido <span class="t">${bs(total)}</span></button>`;
+}
+
+function abrir(v, html) {
+  $('modal').dataset.v = v;
+  $('modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)cerrar()"><div class="sheet">${html}</div></div>`;
+}
+function cerrar() { $('modal').innerHTML = ''; $('modal').dataset.v = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+
+function detalle(id) {
+  const p = prod(id); if (!p) return;
+  history.replaceState(null, '', '#p=' + id);
+  abrir(id, `<div class="hd"><h3>${esc(p.nombre)}</h3><button class="x" onclick="cerrar()">✕</button></div>
+    ${p.foto ? foto(p, 'big') : ''}
+    ${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}
+    <div class="price" style="font-size:24px">${bs(p.precioUnidad)} <small>c/u</small></div>
+    ${p.precioMayor && p.precioMayor < p.precioUnidad ? `<div class="mayor" style="font-size:15px">Por mayor: ${bs(p.precioMayor)} c/u</div>` : ''}
+    ${boton(p)}
+    ${carro[p.id] ? `<button class="btn" style="background:var(--ink)" onclick="verCarro()">Ver mi pedido</button>` : ''}`);
+}
+
+function verCarro() {
+  const { items, total } = resumen();
+  if (!items.length) return cerrar();
+  const wa = datos.whatsapp;
+  abrir('carro', `<div class="hd"><h3>Mi pedido</h3><button class="x" onclick="cerrar()">✕</button></div>
+    ${items.map(({ p, c }) => `<div class="line">${p.foto ? foto(p) : '<div class="ic">📦</div>'}
+      <div class="g"><div class="name">${esc(p.nombre)}</div><div class="muted small">${bs(p.precioUnidad)} c/u · ${bs(c * p.precioUnidad)}</div></div>
+      <div class="step"><button onclick="cambiar('${p.id}',-1)">−</button><b>${c}</b><button onclick="cambiar('${p.id}',1)">+</button></div></div>`).join('')}
+    <div class="tot"><span>Total</span><span>${bs(total)}</span></div>
+    <div class="muted small">Calculado a precio por unidad. Si tu pedido califica para precio por mayor, te lo confirmamos por WhatsApp.</div>
+    <label>Tu nombre</label><input id="cNom" value="${esc(localStorage.getItem('mibazar-cliente') || '')}" placeholder="Para saber quién pide">
+    <label>Nota (opcional)</label><textarea id="cNota" rows="2" placeholder="Ej: entrega en la zona Sur, color, etc."></textarea>
+    ${wa ? `<button class="btn wa" onclick="enviar()">Enviar pedido por WhatsApp</button>`
+      : `<button class="btn" disabled>El negocio aún no configuró su WhatsApp</button>`}
+    <button class="btn" style="background:#fff;color:var(--bad);border:1.5px solid var(--line)" onclick="vaciar()">Vaciar pedido</button>`);
+}
+
+function vaciar() { if (!confirm('¿Vaciar el pedido?')) return; carro = {}; guardarCarro(); cerrar(); pintar(); }
+
+function enviar() {
+  const { items, total } = resumen();
+  const nom = $('cNom').value.trim(), nota = $('cNota').value.trim();
+  localStorage.setItem('mibazar-cliente', nom);
+  const lineas = [`Hola ${datos.negocio}! Quiero hacer este pedido:`, '',
+    ...items.map(({ p, c }) => `• ${c} × ${p.nombre} (${bs(p.precioUnidad)} c/u) = ${bs(c * p.precioUnidad)}`), '',
+    `*Total: ${bs(total)}*`, 'Si aplica precio por mayor, por favor confírmenme.'];
+  if (nom || nota) lineas.push('');
+  if (nom) lineas.push(`Nombre: ${nom}`);
+  if (nota) lineas.push(`Nota: ${nota}`);
+  const txt = lineas.join('\n');
+  window.open('https://wa.me/' + datos.whatsapp + '?text=' + encodeURIComponent(txt), '_blank');
+}
+
+function compartir() {
+  const url = location.origin + location.pathname, texto = `Mira el catálogo de ${datos?.negocio || 'nuestros productos'}: ${url}`;
+  if (navigator.share) navigator.share({ title: document.title, text: texto, url }).catch(() => {});
+  else navigator.clipboard?.writeText(url).then(() => toast('Enlace copiado'));
+}
+
+let tt;
+function toast(t) {
+  document.querySelector('.toast')?.remove(); clearTimeout(tt);
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d);
+  tt = setTimeout(() => d.remove(), 1800);
+}
+
+$('main').innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(4)}</div>`;
+cargar().then(() => { const m = /#p=([\w-]+)/.exec(location.hash); if (m) detalle(m[1]); });
+</script>
+</body>
+</html>

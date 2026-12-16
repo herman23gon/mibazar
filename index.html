@@ -104,19 +104,19 @@ const uid = () => now().toString(36) + Math.random().toString(36).slice(2, 8);
 function seed() {
   // IDs y fecha fijos: así varios celulares no duplican los productos iniciales al sincronizar,
   // y cualquier cambio real (más nuevo) gana sobre esta versión inicial.
-  const t = 1;
+  const t = 2;
   let n = 0;
-  const p = (nombre, descripcion, porCaja, costoUnit, margenUnit) => ({
-    id: 'inicial-' + (++n), nombre, descripcion, foto: '', porCaja, costoUnit, transporte: 30,
+  const p = (nombre, descripcion, porCaja, costoUnit, margenUnit, categoria) => ({
+    id: 'inicial-' + (++n), nombre, descripcion, categoria, enCatalogo: true, foto: '', porCaja, costoUnit, transporte: 30,
     margenUnit, margenMayor: 0.30, margenCaja: 0.20, stockMin: 5, updatedAt: t, deleted: false
   });
   return {
     products: [
-      p('Zapatero con forro 10 niveles', 'Zapatero metálico con forro de tela de 10 niveles', 16, 72, 0.40),
-      p('Perchero de pie', 'Percha metálica de pie con pernos', 24, 48.5, 0.40),
-      p('Zapatero-perchero 5 niveles (pernos)', 'Zapatero/perchero metálico de 5 niveles, unión con pernos', 12, 84, 0.36),
-      p('Zapatero-perchero 5 niveles (tubos)', 'Zapatero/perchero metálico de 5 niveles, unión con tubos', 16, 58, 0.40),
-      p('Rack de baño', 'Estante metálico para baño, unión con pernos', 10, 86, 0.40),
+      p('Zapatero con forro 10 niveles', 'Zapatero metálico con forro de tela de 10 niveles', 16, 72, 0.40, 'Zapateros y percheros'),
+      p('Perchero de pie', 'Percha metálica de pie con pernos', 24, 48.5, 0.40, 'Zapateros y percheros'),
+      p('Zapatero-perchero 5 niveles (pernos)', 'Zapatero/perchero metálico de 5 niveles, unión con pernos', 12, 84, 0.36, 'Zapateros y percheros'),
+      p('Zapatero-perchero 5 niveles (tubos)', 'Zapatero/perchero metálico de 5 niveles, unión con tubos', 16, 58, 0.40, 'Zapateros y percheros'),
+      p('Rack de baño', 'Estante metálico para baño, unión con pernos', 10, 86, 0.40, 'Baño'),
     ],
     movements: []
   };
@@ -307,7 +307,7 @@ function vProductos() {
     document.getElementById('list').innerHTML = list.length ? list.map(p => {
       const pr = precios(p);
       return `<div class="card" onclick="editarProducto('${p.id}')"><div class="row">${thumb(p)}
-        <div class="grow"><div class="name">${esc(p.nombre)}</div><div class="muted small">Costo ${fmt(costoFinalUnit(p))} c/u · ${p.porCaja} por caja</div></div></div>
+        <div class="grow"><div class="name">${esc(p.nombre)}</div><div class="muted small">${p.categoria ? esc(p.categoria) + ' · ' : ''}Costo ${fmt(costoFinalUnit(p))} c/u · ${p.porCaja} por caja${p.enCatalogo === false ? ' · <b>oculto del catálogo</b>' : ''}</div></div></div>
         <div class="prices"><div><span>Unidad (${pct(p.margenUnit)})</span><b>${fmt(pr.unidad)}</b></div>
         <div><span>Mayor (${pct(p.margenMayor)})</span><b>${fmt(pr.mayor)}</b></div>
         <div><span>Caja (${pct(p.margenCaja)})</span><b>${fmt(pr.caja)}</b></div></div></div>`;
@@ -318,15 +318,20 @@ function vProductos() {
 
 function editarProducto(id) {
   const nuevo = !id;
-  const p = nuevo ? { id: uid(), nombre: '', descripcion: '', foto: '', porCaja: 12, costoUnit: 0, transporte: 30,
+  const p = nuevo ? { id: uid(), nombre: '', descripcion: '', categoria: '', enCatalogo: true, foto: '', porCaja: 12, costoUnit: 0, transporte: 30,
     margenUnit: 0.40, margenMayor: 0.30, margenCaja: 0.20, stockMin: 5 } : { ...prod(id) };
   sheet(nuevo ? 'Nuevo producto' : 'Editar producto', `
     <div class="photo-pick"><div id="pFotoBox">${thumb(p)}</div>
       <div><button class="btn ghost" onclick="document.getElementById('pFile').click()">📷 Foto</button>
-      ${p.foto ? `<button class="btn ghost" style="margin-left:6px" id="pQuitar">Quitar</button>` : ''}</div>
+      ${p.foto ? `<button class="btn ghost" style="margin-left:6px" id="pQuitar">Quitar</button>` : ''}
+      <div class="hint">La foto también se muestra en grande en el catálogo para clientes.</div></div>
       <input type="file" id="pFile" accept="image/*" hidden></div>
     <label>Nombre</label><input id="pNombre" value="${esc(p.nombre)}" placeholder="Ej: Zapatero 10 niveles">
-    <label>Descripción</label><textarea id="pDesc" rows="2">${esc(p.descripcion)}</textarea>
+    <label>Descripción (la ven los clientes en el catálogo)</label><textarea id="pDesc" rows="2">${esc(p.descripcion)}</textarea>
+    <label>Categoría</label><input id="pCat" list="pCats" value="${esc(p.categoria || '')}" placeholder="Ej: Baño, Cocina, Zapateros…">
+    <datalist id="pCats">${categorias().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink);font-weight:400">
+      <input type="checkbox" id="pCatalogo" ${p.enCatalogo !== false ? 'checked' : ''} style="width:auto"> Mostrar en el catálogo para clientes</label>
     <h3>Costos</h3>
     <div class="grid2">
       <div><label>Cantidad por caja</label><input id="pCaja" type="number" inputmode="numeric" value="${p.porCaja}"></div>
@@ -348,6 +353,7 @@ function editarProducto(id) {
   const g = i => document.getElementById(i);
   const leer = () => Object.assign(p, {
     nombre: g('pNombre').value.trim(), descripcion: g('pDesc').value.trim(),
+    categoria: g('pCat').value.trim(), enCatalogo: g('pCatalogo').checked,
     porCaja: Math.max(1, Math.floor(num(g('pCaja').value))), costoUnit: num(g('pCosto').value), transporte: num(g('pTrans').value),
     stockMin: Math.floor(num(g('pMin').value)),
     margenUnit: Math.min(95, num(g('pMU').value)) / 100, margenMayor: Math.min(95, num(g('pMM').value)) / 100, margenCaja: Math.min(95, num(g('pMC').value)) / 100,
@@ -360,12 +366,16 @@ function editarProducto(id) {
       <div><span>Precio caja (c/u)</span><b>${fmt(pr.caja)}</b></div></div>
       <div class="muted small" style="margin-top:6px">Caja completa: ${fmt(pr.caja * p.porCaja)}</div>`;
   };
-  document.querySelectorAll('.sheet input, .sheet textarea').forEach(i => i.addEventListener('input', calc));
+  document.querySelectorAll('.sheet input:not([type=file]), .sheet textarea').forEach(i => i.addEventListener('input', calc));
   g('pFile').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
-    p.foto = await achicarFoto(f); g('pFotoBox').innerHTML = thumb(p);
+    toast('Preparando foto…');
+    p.foto = await achicarFoto(f, 220, 0.6);         // pequeña: para la app
+    p.fotoPendiente = await achicarFoto(f, 900, 0.75); // grande: se sube a Google Drive para el catálogo
+    p.fotoUrl = '';
+    g('pFotoBox').innerHTML = thumb(p);
   };
-  if (g('pQuitar')) g('pQuitar').onclick = () => { p.foto = ''; g('pFotoBox').innerHTML = thumb(p); };
+  if (g('pQuitar')) g('pQuitar').onclick = () => { p.foto = ''; p.fotoPendiente = ''; p.fotoUrl = ''; p.fotoId = ''; g('pFotoBox').innerHTML = thumb(p); };
   g('pOk').onclick = () => {
     leer();
     if (!p.nombre) return toast('Escribe el nombre del producto');
@@ -382,7 +392,7 @@ function editarProducto(id) {
   calc();
 }
 
-function achicarFoto(file, max = 220) {
+function achicarFoto(file, max = 220, calidad = 0.6) {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => {
@@ -391,11 +401,22 @@ function achicarFoto(file, max = 220) {
       c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(img.src);
-      res(c.toDataURL('image/jpeg', 0.6));
+      res(c.toDataURL('image/jpeg', calidad));
     };
     img.onerror = rej;
     img.src = URL.createObjectURL(file);
   });
+}
+
+const CATS_BASE = ['Zapateros y percheros', 'Baño', 'Cocina', 'Organizadores', 'Hogar'];
+function categorias() {
+  return [...new Set([...products().map(p => p.categoria).filter(Boolean), ...CATS_BASE])].sort((a, b) => a.localeCompare(b));
+}
+const urlCatalogo = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'catalogo.html';
+function compartirCatalogo() {
+  const url = urlCatalogo(), texto = `Mira nuestro catálogo de ${cfg.negocio || 'Mi Bazar'} con precios: ${url}`;
+  if (navigator.share) navigator.share({ title: cfg.negocio, text: texto, url }).catch(() => {});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
 }
 
 /* ---------- INVENTARIO ---------- */
@@ -503,6 +524,15 @@ function vMas() {
       <label>Nombre del negocio</label><input id="sNeg" value="${esc(cfg.negocio)}">
       <label>¿Quién usa este celular?</label><input id="sUsr" value="${esc(cfg.usuario)}" placeholder="Ej: María">
       <div class="hint">Se guarda en cada venta. Sirve cuando haya empleados.</div>
+      <label>WhatsApp para pedidos de clientes</label><input id="sWa" type="tel" inputmode="tel" value="${esc(cfg.whatsapp || '')}" placeholder="Ej: 591 71234567 (con código de país)">
+      <div class="hint">A este número llegan los pedidos del catálogo. Se guarda al pulsar "Guardar y sincronizar".</div>
+    </div>
+    <h3>Catálogo para clientes</h3>
+    <div class="card">
+      <div class="muted small">Página pública con fotos y precios (sin costos). Se actualiza sola con los cambios de la app.</div>
+      <div style="word-break:break-all;margin:8px 0;font-size:14px"><a href="${urlCatalogo()}" target="_blank">${urlCatalogo()}</a></div>
+      <div class="grid2"><button class="btn" onclick="compartirCatalogo()">📤 Compartir</button>
+        <button class="btn ghost" onclick="window.open(urlCatalogo(), '_blank')">👁 Ver</button></div>
     </div>
     <h3>Copia en Google (sincronizar)</h3>
     <div class="card">
@@ -524,6 +554,7 @@ function vMas() {
     const nuevaUrl = document.getElementById('sUrl').value.trim();
     if (nuevaUrl !== cfg.url) cfg.lastSync = 0;
     Object.assign(cfg, { negocio: document.getElementById('sNeg').value.trim() || 'Mi Bazar', usuario: document.getElementById('sUsr').value.trim(),
+      whatsapp: document.getElementById('sWa').value.replace(/[^0-9]/g, ''),
       url: nuevaUrl, clave: document.getElementById('sClave').value.trim() });
     saveCfg(); render(); if (cfg.url) sync(true); else toast('Ajustes guardados');
   };
@@ -569,7 +600,7 @@ async function sync(manual) {
   syncing = true; updateSyncBtn();
   const inicio = now();
   try {
-    const body = { clave: cfg.clave,
+    const body = { clave: cfg.clave, ajustes: { negocio: cfg.negocio || '', whatsapp: cfg.whatsapp || '' },
       products: db.products.filter(x => x.updatedAt > cfg.lastSync),
       movements: db.movements.filter(x => x.updatedAt > cfg.lastSync) };
     const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
