@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#535c35">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Mi Bazar</title>
+<title>Bazar Hogar</title>
 <style>
   :root{
-    --bg:#f5f5f4; --card:#fff; --ink:#1c1917; --muted:#78716c; --line:#e7e5e4;
-    --brand:#0f766e; --brand-soft:#ccfbf1; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --bg:#f7f4ec; --card:#fff; --ink:#10181c; --muted:#78716c; --line:#e7e5e4;
+    --brand:#535c35; --brand-soft:#eef0e3; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
     --radius:14px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -81,7 +81,8 @@
 </head>
 <body>
 <header>
-  <h1 id="title">Mi Bazar</h1>
+  <img src="logo.png" alt="" style="width:34px;height:34px;border-radius:50%;background:#fef5e4;flex:none">
+  <h1 id="title">Bazar Hogar</h1>
   <button id="syncBtn" onclick="sync(true)">—</button>
 </header>
 <main id="view"></main>
@@ -125,8 +126,12 @@ function seed() {
 let db = JSON.parse(localStorage.getItem(KEY) || 'null') || seed();
 // Dirección de la copia en Google (sin la clave no sirve para nada).
 const URL_GOOGLE = 'https://script.google.com/macros/s/AKfycbzcqYDq3JDhVM99KMGOPLG7_EIxw0TtECnUxCpOOy2jL2R7G4MlU7jOTzowdHFXyUKv/exec';
-let cfg = Object.assign({ negocio: 'Mi Bazar', usuario: '', url: URL_GOOGLE, clave: '', lastSync: 0, lastSyncOk: 0 },
+let cfg = Object.assign({ negocio: 'Bazar Hogar', whatsapp: '59169644431', usuario: '', url: URL_GOOGLE, clave: '', lastSync: 0, lastSyncOk: 0 },
   JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
+
+// Marca del negocio: reemplaza el nombre genérico anterior
+if (!cfg.negocio || cfg.negocio === 'Mi Bazar') cfg.negocio = 'Bazar Hogar';
+if (!cfg.whatsapp) cfg.whatsapp = '59169644431';
 
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -170,7 +175,7 @@ document.getElementById('nav').addEventListener('click', e => {
   tab = b.dataset.tab; query = ''; render(); window.scrollTo(0, 0);
 });
 function render() {
-  document.getElementById('title').textContent = cfg.negocio || 'Mi Bazar';
+  document.getElementById('title').textContent = cfg.negocio || 'Bazar Hogar';
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   ({ vender: vVender, productos: vProductos, inventario: vInventario, resumen: vResumen, mas: vMas })[tab]();
   updateSyncBtn();
@@ -414,7 +419,7 @@ function categorias() {
 }
 const urlCatalogo = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'catalogo.html';
 function compartirCatalogo() {
-  const url = urlCatalogo(), texto = `Mira nuestro catálogo de ${cfg.negocio || 'Mi Bazar'} con precios: ${url}`;
+  const url = urlCatalogo(), texto = `Mira nuestro catálogo de ${cfg.negocio || 'Bazar Hogar'} con precios: ${url}`;
   if (navigator.share) navigator.share({ title: cfg.negocio, text: texto, url }).catch(() => {});
   else window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
 }
@@ -553,7 +558,7 @@ function vMas() {
   document.getElementById('sGuardar').onclick = () => {
     const nuevaUrl = document.getElementById('sUrl').value.trim();
     if (nuevaUrl !== cfg.url) cfg.lastSync = 0;
-    Object.assign(cfg, { negocio: document.getElementById('sNeg').value.trim() || 'Mi Bazar', usuario: document.getElementById('sUsr').value.trim(),
+    Object.assign(cfg, { negocio: document.getElementById('sNeg').value.trim() || 'Bazar Hogar', usuario: document.getElementById('sUsr').value.trim(),
       whatsapp: document.getElementById('sWa').value.replace(/[^0-9]/g, ''),
       url: nuevaUrl, clave: document.getElementById('sClave').value.trim() });
     saveCfg(); render(); if (cfg.url) sync(true); else toast('Ajustes guardados');

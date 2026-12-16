@@ -1,7 +1,7 @@
 // Guarda la app en el celular para que abra sin internet.
 // Con internet siempre trae la versión más nueva; sin internet usa la copia guardada.
-const VERSION = 'mibazar-v2';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'mibazar-v3';
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
