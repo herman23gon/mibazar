@@ -102,9 +102,12 @@ const now = () => Date.now();
 const uid = () => now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 function seed() {
-  const t = now();
+  // IDs y fecha fijos: así varios celulares no duplican los productos iniciales al sincronizar,
+  // y cualquier cambio real (más nuevo) gana sobre esta versión inicial.
+  const t = 1;
+  let n = 0;
   const p = (nombre, descripcion, porCaja, costoUnit, margenUnit) => ({
-    id: uid(), nombre, descripcion, foto: '', porCaja, costoUnit, transporte: 30,
+    id: 'inicial-' + (++n), nombre, descripcion, foto: '', porCaja, costoUnit, transporte: 30,
     margenUnit, margenMayor: 0.30, margenCaja: 0.20, stockMin: 5, updatedAt: t, deleted: false
   });
   return {
@@ -595,6 +598,16 @@ function toast(msg) {
 }
 
 /* ================== ARRANQUE ================== */
+// Enlace de configuración: .../#sync=<URL del script> rellena la dirección de la copia en Google.
+if (location.hash.startsWith('#sync=')) {
+  const u = decodeURIComponent(location.hash.slice(6));
+  history.replaceState(null, '', location.pathname);
+  if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) {
+    if (u !== cfg.url) { cfg.url = u; cfg.lastSync = 0; saveCfg(); }
+    tab = 'mas';
+    setTimeout(() => toast('Dirección de Google lista. Escribe la clave y pulsa "Guardar y sincronizar".'), 300);
+  }
+}
 persist(); render(); sync(false);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 </script>
