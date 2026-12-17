@@ -13,12 +13,11 @@ const HOJA_ID = '';
 
 const HOJAS = {
   Productos: {
-    titulos: ['Nombre', 'Descripción', 'Categoría', 'En catálogo', 'Foto', 'Por caja', 'Costo unit.', 'Transporte', 'Costo final unit.', '% Unidad', '% Mayor', '% Caja', 'Precio unidad', 'Precio mayor', 'Precio caja', 'Eliminado'],
+    titulos: ['Nombre', 'Descripción', 'Categoría', 'En catálogo', 'Foto', 'Por caja', 'Costo unit.', 'Transporte', 'Costo final unit.', 'Precio de venta', 'Ganancia unidad', 'Eliminado'],
     fila: p => {
-      const cu = p.porCaja ? (p.porCaja * p.costoUnit + (+p.transporte || 0)) / p.porCaja : 0;
-      const pr = m => (m < 1 ? redondo(cu / (1 - m)) : 0);
-      return [p.nombre, p.descripcion, p.categoria || '', p.enCatalogo === false ? 'no' : 'sí', p.fotoUrl || '', p.porCaja, p.costoUnit, p.transporte, redondo(cu),
-        p.margenUnit, p.margenMayor, p.margenCaja, pr(p.margenUnit), pr(p.margenMayor), pr(p.margenCaja), p.deleted ? 'sí' : ''];
+      const pr = preciosDe(p);
+      return [p.nombre, p.descripcion, p.categoria || '', p.enCatalogo === false ? 'no' : 'sí', p.fotoUrl || '', p.porCaja, p.costoUnit, p.transporte, pr.costo,
+        pr.unidad, redondo(pr.unidad - pr.costo), p.deleted ? 'sí' : ''];
     }
   },
   Movimientos: {
@@ -30,6 +29,15 @@ const HOJAS = {
 };
 
 function redondo(n) { return Math.round((+n || 0) * 100) / 100; }
+
+// Precios de venta: los escritos a mano en la app; si no hay, los calculados con % (productos antiguos)
+function preciosDe(p) {
+  const cu = p.porCaja ? (p.porCaja * p.costoUnit + (+p.transporte || 0)) / p.porCaja : 0;
+  const calc = m => (m < 1 ? redondo(cu / (1 - m)) : 0);
+  const fijo = (v, m) => (+v > 0 ? redondo(v) : calc(m));
+  const u = fijo(p.precioUnidad, p.margenUnit); // un solo precio de venta
+  return { costo: redondo(cu), unidad: u, mayor: u, caja: u };
+}
 
 // Categorías de los productos iniciales (se aplican una sola vez si nadie los editó).
 const CATEGORIAS_INICIALES = { 'inicial-1': 'Zapateros y percheros', 'inicial-2': 'Zapateros y percheros',
@@ -52,11 +60,10 @@ function catalogo() {
   const hayMovs = movs.some(m => !m.deleted);
   const props = PropertiesService.getScriptProperties();
   const lista = prods.filter(p => !p.deleted && p.enCatalogo !== false).map(p => {
-    const cu = p.porCaja ? (p.porCaja * p.costoUnit + (+p.transporte || 0)) / p.porCaja : 0;
-    const pr = m => (m < 1 ? redondo(cu / (1 - m)) : 0);
+    const pr = preciosDe(p);
     return { id: p.id, nombre: p.nombre, descripcion: p.descripcion || '', categoria: p.categoria || 'Otros',
       foto: p.fotoUrl || p.foto || '', fotoChica: p.foto || '',
-      precioUnidad: pr(p.margenUnit), precioMayor: pr(p.margenMayor),
+      precioUnidad: pr.unidad,
       disponible: hayMovs ? (stock[p.id] || 0) > 0 : true };
   }).sort((a, b) => a.nombre.localeCompare(b.nombre));
   return { ok: true, negocio: props.getProperty('negocio') || 'Mi Bazar', whatsapp: props.getProperty('whatsapp') || '',

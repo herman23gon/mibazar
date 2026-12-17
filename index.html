@@ -148,11 +148,11 @@ const prod = id => db.products.find(p => p.id === id);
 const costoFinalCaja = p => p.porCaja * p.costoUnit + (+p.transporte || 0);
 const costoFinalUnit = p => p.porCaja ? costoFinalCaja(p) / p.porCaja : 0;
 const precioCon = (p, m) => m >= 1 ? 0 : costoFinalUnit(p) / (1 - m);
-const precios = p => ({
-  unidad: precioCon(p, p.margenUnit),
-  mayor: precioCon(p, p.margenMayor),
-  caja: precioCon(p, p.margenCaja),
-});
+// Precio de venta: el que se escribió a mano; si no hay, el calculado con % (productos antiguos)
+const fijo = (v, calc) => (v != null && v !== '' && +v > 0) ? +v : calc;
+// Un solo precio de venta (por unidad)
+const precios = p => { const u = fijo(p.precioUnidad, precioCon(p, p.margenUnit)); return { unidad: u, mayor: u, caja: u }; };
+const r2 = n => Math.round((+n || 0) * 100) / 100;
 function stockDe(id) {
   let s = 0;
   for (const m of movements()) if (m.productId === id)
@@ -248,25 +248,16 @@ function abrirVenta(id) {
   };
   sheet(`${p.nombre}`, `
     <div class="row" style="margin-bottom:12px">${thumb(p)}<div class="grow muted">${esc(p.descripcion)}<br>${stockPill(p)}</div></div>
-    <label>¿Cómo vendes?</label>
-    <div class="seg" id="vModo">${['unidad', 'mayor', 'caja'].map(k => `<button data-m="${k}" class="${k === modo ? 'on' : ''}">${modoTxt[k]}</button>`).join('')}</div>
     <label id="vCantLbl">Cantidad (unidades)</label>
     <div class="stepper"><button id="vMenos">−</button><input id="vCant" type="number" inputmode="numeric" value="1" min="1"><button id="vMas">+</button></div>
     <div class="muted small" id="vUnits"></div>
-    <label>Precio por unidad (Bs)</label>
+    <label>Precio de venta (Bs)</label>
     <input id="vPrecio" type="number" inputmode="decimal" step="0.01" value="${pr.unidad.toFixed(2)}">
     <div class="hint">Puedes cambiarlo si haces descuento.</div>
     <div id="vWarn"></div>
     <div class="row" style="margin:16px 0 12px"><div class="grow muted">Total a cobrar</div><div class="total" id="vTotal"></div></div>
     <button class="btn full" id="vOk">✔ Registrar venta</button>`);
   const cantEl = document.getElementById('vCant'), precioEl = document.getElementById('vPrecio');
-  document.getElementById('vModo').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    modo = b.dataset.m;
-    document.querySelectorAll('#vModo button').forEach(x => x.classList.toggle('on', x === b));
-    document.getElementById('vCantLbl').textContent = modo === 'caja' ? `Cantidad de cajas (${p.porCaja} u. por caja)` : 'Cantidad (unidades)';
-    precioEl.value = pr[modo].toFixed(2); draw();
-  };
   document.getElementById('vMenos').onclick = () => { cant = Math.max(1, cant - 1); cantEl.value = cant; draw(); };
   document.getElementById('vMas').onclick = () => { cant++; cantEl.value = cant; draw(); };
   cantEl.oninput = () => { cant = Math.max(1, Math.floor(num(cantEl.value)) || 1); draw(); };
@@ -313,9 +304,9 @@ function vProductos() {
       const pr = precios(p);
       return `<div class="card" onclick="editarProducto('${p.id}')"><div class="row">${thumb(p)}
         <div class="grow"><div class="name">${esc(p.nombre)}</div><div class="muted small">${p.categoria ? esc(p.categoria) + ' · ' : ''}Costo ${fmt(costoFinalUnit(p))} c/u · ${p.porCaja} por caja${p.enCatalogo === false ? ' · <b>oculto del catálogo</b>' : ''}</div></div></div>
-        <div class="prices"><div><span>Unidad (${pct(p.margenUnit)})</span><b>${fmt(pr.unidad)}</b></div>
-        <div><span>Mayor (${pct(p.margenMayor)})</span><b>${fmt(pr.mayor)}</b></div>
-        <div><span>Caja (${pct(p.margenCaja)})</span><b>${fmt(pr.caja)}</b></div></div></div>`;
+        <div class="prices"><div><span>Costo</span><b>${fmt(costoFinalUnit(p))}</b></div>
+        <div><span>Precio de venta</span><b>${fmt(pr.unidad)}</b></div>
+        <div><span>Ganancia</span><b style="color:${pr.unidad < costoFinalUnit(p) ? 'var(--bad)' : 'var(--ok)'}">${fmt(pr.unidad - costoFinalUnit(p))}</b></div></div></div>`;
     }).join('') : `<div class="empty">No hay productos todavía.</div>`;
   };
   renderList();
@@ -344,12 +335,9 @@ function editarProducto(id) {
       <div><label>Transporte por caja (Bs)</label><input id="pTrans" type="number" inputmode="decimal" step="0.01" value="${p.transporte}"></div>
       <div><label>Avisar si quedan menos de</label><input id="pMin" type="number" inputmode="numeric" value="${p.stockMin}"></div>
     </div>
-    <h3>% de ganancia</h3>
-    <div class="grid3">
-      <div><label>Unidad</label><input id="pMU" type="number" inputmode="decimal" value="${Math.round(p.margenUnit * 100)}"></div>
-      <div><label>Por mayor</label><input id="pMM" type="number" inputmode="decimal" value="${Math.round(p.margenMayor * 100)}"></div>
-      <div><label>Por caja</label><input id="pMC" type="number" inputmode="decimal" value="${Math.round(p.margenCaja * 100)}"></div>
-    </div>
+    <div class="card" style="background:var(--bg);margin-top:14px" id="pCosto2"></div>
+    <label style="font-weight:700;color:var(--ink);font-size:15px">Precio de venta (Bs)</label>
+    <input id="pPU" type="number" inputmode="decimal" step="0.01" value="${nuevo ? '' : r2(precios(p).unidad)}" placeholder="Ej: 150" style="font-size:20px;font-weight:700">
     <div class="card" style="background:var(--bg);margin-top:14px" id="pCalc"></div>
     <button class="btn full" id="pOk">Guardar</button>
     ${nuevo ? '' : `<div style="height:10px"></div>
@@ -361,15 +349,21 @@ function editarProducto(id) {
     categoria: g('pCat').value.trim(), enCatalogo: g('pCatalogo').checked,
     porCaja: Math.max(1, Math.floor(num(g('pCaja').value))), costoUnit: num(g('pCosto').value), transporte: num(g('pTrans').value),
     stockMin: Math.floor(num(g('pMin').value)),
-    margenUnit: Math.min(95, num(g('pMU').value)) / 100, margenMayor: Math.min(95, num(g('pMM').value)) / 100, margenCaja: Math.min(95, num(g('pMC').value)) / 100,
   });
+  const leerPrecios = () => {
+    const u = r2(num(g('pPU').value));
+    p.precioUnidad = u; p.precioMayor = u; p.precioCaja = u;
+  };
   const calc = () => {
-    leer(); const pr = precios(p);
-    g('pCalc').innerHTML = `<div class="row"><div class="grow muted">Costo de la caja (con transporte)</div><b>${fmt(costoFinalCaja(p))}</b></div>
-      <div class="row"><div class="grow muted">Costo final por unidad</div><b>${fmt(costoFinalUnit(p))}</b></div>
-      <div class="prices"><div><span>Precio unidad</span><b>${fmt(pr.unidad)}</b></div><div><span>Precio mayor</span><b>${fmt(pr.mayor)}</b></div>
-      <div><span>Precio caja (c/u)</span><b>${fmt(pr.caja)}</b></div></div>
-      <div class="muted small" style="margin-top:6px">Caja completa: ${fmt(pr.caja * p.porCaja)}</div>`;
+    leer(); leerPrecios();
+    const cu = costoFinalUnit(p);
+    g('pCosto2').innerHTML = `<div class="row"><div class="grow muted">${p.porCaja} × ${fmt(p.costoUnit)} + transporte ${fmt(p.transporte)}</div><b>${fmt(costoFinalCaja(p))}</b></div>
+      <div class="row"><div class="grow"><b>Costo real por unidad</b> <span class="muted small">(÷ ${p.porCaja})</span></div><b style="font-size:18px">${fmt(cu)}</b></div>`;
+    const g$ = p.precioUnidad - cu, mal = g$ < 0;
+    g('pCalc').innerHTML = p.precioUnidad
+      ? `<div class="row"><div class="grow muted">Ganancia por unidad</div><b style="font-size:18px;color:${mal ? 'var(--bad)' : 'var(--ok)'}">${mal ? '' : '+'}${fmt(g$)}</b></div>
+        ${mal ? '<div class="warnbox" style="margin-top:6px">⚠️ El precio es menor que el costo: perderías dinero.</div>' : ''}`
+      : `<div class="muted">Escribe el precio de venta para ver la ganancia.</div>`;
   };
   document.querySelectorAll('.sheet input:not([type=file]), .sheet textarea').forEach(i => i.addEventListener('input', calc));
   g('pFile').onchange = async e => {
@@ -382,8 +376,9 @@ function editarProducto(id) {
   };
   if (g('pQuitar')) g('pQuitar').onclick = () => { p.foto = ''; p.fotoPendiente = ''; p.fotoUrl = ''; p.fotoId = ''; g('pFotoBox').innerHTML = thumb(p); };
   g('pOk').onclick = () => {
-    leer();
+    leer(); leerPrecios();
     if (!p.nombre) return toast('Escribe el nombre del producto');
+    if (!p.precioUnidad) return toast('Escribe el precio de venta por unidad');
     p.updatedAt = now(); p.deleted = false;
     const i = db.products.findIndex(x => x.id === p.id);
     if (i >= 0) db.products[i] = p; else db.products.push(p);
@@ -450,7 +445,7 @@ function registrarCompra(id) {
       <div><label>Transporte por caja (Bs)</label><input id="cTrans" type="number" inputmode="decimal" step="0.01" value="${p.transporte}"></div>
     </div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink);font-weight:400">
-      <input type="checkbox" id="cAct" checked style="width:auto"> Actualizar el costo del producto (recalcula los precios)</label>
+      <input type="checkbox" id="cAct" checked style="width:auto"> Actualizar el costo del producto (tu precio de venta no cambia)</label>
     <div class="row" style="margin:16px 0 12px"><div class="grow muted" id="cUnits"></div><div class="total" id="cTotal"></div></div>
     <button class="btn full" id="cOk">✔ Registrar compra</button>`);
   const g = i => document.getElementById(i);
@@ -506,7 +501,7 @@ function vResumen() {
       .map(([k, t]) => `<button data-p="${k}" class="${k === periodo ? 'on' : ''}">${t}</button>`).join('')}</div>
     <div class="grid2" style="gap:10px">
       <div class="kpi"><div class="l">Vendido</div><div class="v">${fmt(vendido)}</div><div class="l">${ventas.length} ventas</div></div>
-      <div class="kpi"><div class="l">Ganancia</div><div class="v pos">${fmt(ganancia)}</div><div class="l">${vendido ? pct(ganancia / vendido) + ' de lo vendido' : '—'}</div></div>
+      <div class="kpi"><div class="l">Ganancia</div><div class="v pos">${fmt(ganancia)}</div><div class="l">${vendido ? 'de ' + fmt(vendido) + ' vendido' : '—'}</div></div>
       <div class="kpi"><div class="l">Gastado en compras</div><div class="v">${fmt(gastado)}</div><div class="l">${compras.length} compras</div></div>
       <div class="kpi"><div class="l">Mercadería en stock</div><div class="v">${fmt(valorInv)}</div><div class="l">vale ${fmt(valorVenta)} al vender</div></div>
     </div>

@@ -172,7 +172,6 @@ function tarjeta(p) {
       <div class="name">${esc(p.nombre)}</div>
       ${p.descripcion ? `<div class="desc">${esc(p.descripcion)}</div>` : ''}
       <div class="price">${bs(p.precioUnidad)} <small>c/u</small></div>
-      ${p.precioMayor && p.precioMayor < p.precioUnidad ? `<div class="mayor">Por mayor: ${bs(p.precioMayor)}</div>` : ''}
       ${boton(p)}
     </div></div>`;
 }
@@ -220,7 +219,6 @@ function detalle(id) {
     ${p.foto ? foto(p, 'big') : ''}
     ${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}
     <div class="price" style="font-size:24px">${bs(p.precioUnidad)} <small>c/u</small></div>
-    ${p.precioMayor && p.precioMayor < p.precioUnidad ? `<div class="mayor" style="font-size:15px">Por mayor: ${bs(p.precioMayor)} c/u</div>` : ''}
     ${boton(p)}
     ${carro[p.id] ? `<button class="btn" style="background:var(--ink)" onclick="verCarro()">Ver mi pedido</button>` : ''}`);
 }
@@ -234,7 +232,7 @@ function verCarro() {
       <div class="g"><div class="name">${esc(p.nombre)}</div><div class="muted small">${bs(p.precioUnidad)} c/u · ${bs(c * p.precioUnidad)}</div></div>
       <div class="step"><button onclick="cambiar('${p.id}',-1)">−</button><b>${c}</b><button onclick="cambiar('${p.id}',1)">+</button></div></div>`).join('')}
     <div class="tot"><span>Total</span><span>${bs(total)}</span></div>
-    <div class="muted small">Calculado a precio por unidad. Si tu pedido califica para precio por mayor, te lo confirmamos por WhatsApp.</div>
+    <div class="muted small">Te confirmamos disponibilidad y envío por WhatsApp.</div>
     <label>Tu nombre</label><input id="cNom" value="${esc(localStorage.getItem('mibazar-cliente') || '')}" placeholder="Para saber quién pide">
     <label>Nota (opcional)</label><textarea id="cNota" rows="2" placeholder="Ej: entrega en la zona Sur, color, etc."></textarea>
     ${wa ? `<button class="btn wa" onclick="enviar()">Enviar pedido por WhatsApp</button>`
@@ -250,7 +248,7 @@ function enviar() {
   localStorage.setItem('mibazar-cliente', nom);
   const lineas = [`Hola ${datos.negocio}! Quiero hacer este pedido:`, '',
     ...items.map(({ p, c }) => `• ${c} × ${p.nombre} (${bs(p.precioUnidad)} c/u) = ${bs(c * p.precioUnidad)}`), '',
-    `*Total: ${bs(total)}*`, 'Si aplica precio por mayor, por favor confírmenme.'];
+    `*Total: ${bs(total)}*`];
   if (nom || nota) lineas.push('');
   if (nom) lineas.push(`Nombre: ${nom}`);
   if (nota) lineas.push(`Nota: ${nota}`);
